@@ -40,7 +40,19 @@ class ItemController extends Controller
         return Inertia::render('Barang/Index', [
             'items' => $items,
             'filters' => request()->only(['search', 'kategori', 'status']),
+            'nextKode' => $this->nextKode(),
         ]);
+    }
+
+    private function nextKode(): string
+    {
+        $lastKode = Item::query()->latest('id')->value('kode');
+
+        if ($lastKode && preg_match('/^(.*?)(\d+)$/', $lastKode, $matches)) {
+            return $matches[1].str_pad((string) ((int) $matches[2] + 1), strlen($matches[2]), '0', STR_PAD_LEFT);
+        }
+
+        return 'ATK-001';
     }
 
     public function store(StoreItemRequest $request): RedirectResponse

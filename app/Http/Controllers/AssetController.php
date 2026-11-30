@@ -54,7 +54,9 @@ class AssetController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Aset/Form');
+        return Inertia::render('Aset/Form', [
+            'nextKode' => $this->nextKode(),
+        ]);
     }
 
     public function edit(Asset $asset): Response
@@ -252,5 +254,16 @@ class AssetController extends Controller
             'catatan' => $data['catatan'] ?? null,
             'user_id' => auth()->id(),
         ]);
+    }
+
+    private function nextKode(): string
+    {
+        $lastKode = Asset::query()->latest('id')->value('kode');
+
+        if ($lastKode && preg_match('/^(.*?)(\d+)$/', $lastKode, $matches)) {
+            return $matches[1].str_pad((string) ((int) $matches[2] + 1), strlen($matches[2]), '0', STR_PAD_LEFT);
+        }
+
+        return 'INV-001';
     }
 }

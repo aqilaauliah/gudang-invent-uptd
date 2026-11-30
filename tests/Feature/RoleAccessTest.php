@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Asset;
 use App\Models\Item;
 use App\Models\ItemLocationStock;
 use App\Models\Location;
@@ -76,6 +77,37 @@ class RoleAccessTest extends TestCase
         $this->actingAs($admin)->get('/pengguna')->assertOk();
         $this->actingAs($admin)->get('/aktivitas')->assertOk();
         $this->actingAs($admin)->get('/aset/create')->assertOk();
+    }
+
+    public function test_new_items_and_assets_receive_the_next_code_from_the_latest_record(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Admin');
+
+        Item::create([
+            'kode' => 'KBR-009',
+            'nama' => 'Pembersih',
+            'kategori' => 'Kebersihan',
+            'satuan' => 'Botol',
+            'status' => 'aktif',
+        ]);
+        Asset::create([
+            'kode' => 'INV-009',
+            'nama' => 'Laptop',
+            'kategori' => 'Elektronik',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/barang')
+            ->assertInertia(fn ($page) => $page
+                ->component('Barang/Index')
+                ->where('nextKode', 'KBR-010'));
+
+        $this->actingAs($admin)
+            ->get('/aset/create')
+            ->assertInertia(fn ($page) => $page
+                ->component('Aset/Form')
+                ->where('nextKode', 'INV-010'));
     }
 
     public function test_asset_export_endpoint_is_removed(): void

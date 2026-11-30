@@ -13,7 +13,7 @@ import Pagination from '@/Components/Pagination';
 import EmptyState from '@/Components/EmptyState';
 import { StatusBadge, ItemStatusBadge } from '@/Components/StatusBadge';
 
-export default function BarangIndex({ items, filters, options }) {
+export default function BarangIndex({ items, filters, options, nextKode }) {
     const { auth } = usePage().props;
     const canManageItems = auth.permissions?.includes('manage-items') ?? false;
     const [modalOpen, setModalOpen] = useState(false);
@@ -34,6 +34,7 @@ export default function BarangIndex({ items, filters, options }) {
     function openCreate() {
         setEditing(null);
         form.reset();
+        form.setData('kode', nextKode);
         form.setData('status', 'aktif');
         form.setData('stok_minimum', 0);
         setModalOpen(true);

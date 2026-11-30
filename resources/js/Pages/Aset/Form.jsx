@@ -9,11 +9,11 @@ import FormInput from '@/Components/FormInput';
 import FormSelect from '@/Components/FormSelect';
 import FormTextarea from '@/Components/FormTextarea';
 
-export default function AsetForm({ asset = null, locations, options }) {
+export default function AsetForm({ asset = null, locations, options, nextKode }) {
     const [fotoPreview, setFotoPreview] = useState(asset?.foto ? `/storage/${asset.foto}` : null);
 
     const form = useForm({
-        kode: asset?.kode ?? '',
+        kode: asset?.kode ?? nextKode ?? '',
         nama: asset?.nama ?? '',
         kategori: asset?.kategori ?? '',
         merk: asset?.merk ?? '',
