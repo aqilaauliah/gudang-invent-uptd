@@ -14,6 +14,7 @@ class UserSeeder extends Seeder
             ['email' => 'aqilaaulia1905@gmail.com'],
             [
                 'name' => 'Aqila Aulia',
+                'username' => 'admin petugas',
                 'password' => Hash::make('admin123'),
             ],
         );
@@ -24,6 +25,7 @@ class UserSeeder extends Seeder
             ['email' => 'petugas@sigudin.test'],
             [
                 'name' => 'Petugas Gudang',
+                'username' => 'petugas gudang',
                 'password' => Hash::make('password'),
             ],
         );

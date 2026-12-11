@@ -11,7 +11,7 @@
                 <table role="presentation" width="480" cellspacing="0" cellpadding="0" style="max-width:480px;width:100%;background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;">
                     <tr>
                         <td style="background-color:#0B1F3A;padding:24px 32px;">
-                            <p style="margin:0;color:#FFFFFF;font-size:18px;font-weight:700;">SIGUDIN</p>
+                            <p style="margin:0;color:#FFFFFF;font-size:18px;font-weight:700;">INVENTRA</p>
                             <p style="margin:4px 0 0;color:rgba(255,255,255,0.7);font-size:12px;">Sistem Informasi Gudang dan Inventaris</p>
                         </td>
                     </tr>

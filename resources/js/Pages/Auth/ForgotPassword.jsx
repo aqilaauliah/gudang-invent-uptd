@@ -1,11 +1,11 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Mail, ArrowLeft, Send } from 'lucide-react';
+import { UserRound, ArrowLeft, Send } from 'lucide-react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import Button from '@/Components/Button';
 
 export default function ForgotPassword({ status }) {
     const { data, setData, post, processing, errors } = useForm({
-        email: '',
+        username: '',
     });
 
     function submit(e) {
@@ -29,7 +29,7 @@ export default function ForgotPassword({ status }) {
 
                 <h2 className="font-display text-2xl font-bold text-ink">Lupa Password</h2>
                 <p className="mt-1.5 text-sm text-muted">
-                    Masukkan email Anda dan kami akan mengirimkan kode reset kata sandi.
+                    Masukkan username akun Anda, seperti petugas gudang atau admin petugas. Kode OTP akan dikirim ke email terdaftar.
                 </p>
 
                 {status && (
@@ -40,25 +40,26 @@ export default function ForgotPassword({ status }) {
 
                 <form onSubmit={submit} className="mt-8 space-y-5">
                     <div>
-                        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
-                            Email
+                        <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-ink">
+                            Username
                         </label>
                         <div className="relative">
-                            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+                            <UserRound className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                             <input
-                                id="email"
-                                type="email"
-                                value={data.email}
+                                id="username"
+                                type="text"
+                                value={data.username}
                                 autoComplete="username"
+                                autoCapitalize="none"
                                 autoFocus
-                                onChange={(e) => setData('email', e.target.value)}
+                                onChange={(e) => setData('username', e.target.value.toLowerCase())}
                                 className={`block h-12 w-full rounded-btn border bg-white pl-11 pr-3.5 text-sm text-ink transition focus:outline-none ${
-                                    errors.email ? 'border-danger' : 'border-line focus:border-primary'
+                                    errors.username ? 'border-danger' : 'border-line focus:border-primary'
                                 }`}
-                                placeholder="nama@uptd.go.id"
+                                placeholder="Username akun"
                             />
                         </div>
-                        {errors.email && <p className="mt-1.5 text-xs text-danger">{errors.email}</p>}
+                        {errors.username && <p className="mt-1.5 text-xs text-danger">{errors.username}</p>}
                     </div>
 
                     <Button type="submit" disabled={processing} className="w-full" size="lg">

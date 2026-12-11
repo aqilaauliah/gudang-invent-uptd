@@ -29,6 +29,7 @@ class UserController extends Controller
     {
         $user = User::create([
             'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'password' => $request->password,
         ]);
@@ -54,6 +55,7 @@ class UserController extends Controller
     {
         $data = [
             'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
         ];
 

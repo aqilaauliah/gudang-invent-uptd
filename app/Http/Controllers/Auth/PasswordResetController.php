@@ -31,10 +31,11 @@ class PasswordResetController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => 'required|email',
+            'username' => 'required|string',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $username = strtolower(trim($request->input('username')));
+        $user = User::where('username', $username)->first();
 
         if ($user) {
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -51,10 +52,32 @@ class PasswordResetController extends Controller
             Mail::to($user->email)->send(new ResetPasswordCode($code, $user->name));
         }
 
-        $request->session()->put('password_reset_email', $request->email);
+        $request->session()->put('password_reset_email', $user?->email);
         $request->session()->forget('password_reset_verified');
 
-        return redirect()->route('password.reset')->with('status', 'Kode reset telah dikirim ke email Anda.');
+        $status = $user
+            ? 'Kode OTP sudah dikirim ke alamat email '.$this->maskEmail($user->email).'.'
+            : 'Jika username terdaftar, kode verifikasi telah dikirim ke email yang terhubung dengan akun.';
+
+        return redirect()->route('password.reset')->with(
+            'status',
+            $status
+        );
+    }
+
+    private function maskEmail(string $email): string
+    {
+        [$localPart, $domain] = explode('@', $email, 2);
+
+        if (strlen($localPart) <= 3) {
+            $maskedLocalPart = substr($localPart, 0, 1).'****';
+        } else {
+            $maskedLocalPart = substr($localPart, 0, 2)
+                .str_repeat('*', max(1, strlen($localPart) - 3))
+                .substr($localPart, -1);
+        }
+
+        return $maskedLocalPart.'@'.$domain;
     }
 
     /**
@@ -65,7 +88,6 @@ class PasswordResetController extends Controller
         $email = $request->session()->get('password_reset_email');
 
         return Inertia::render('Auth/ResetPassword', [
-            'email' => $email,
             'status' => $request->session()->get('status'),
             'verified' => $email !== null
                 && $request->session()->get('password_reset_verified') === $email,
@@ -80,11 +102,18 @@ class PasswordResetController extends Controller
     public function verify(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => 'required|email',
             'code' => 'required|string|size:6',
         ]);
 
-        $record = PasswordResetCode::where('email', $request->email)->latest()->first();
+        $email = $request->session()->get('password_reset_email');
+
+        if (! $email) {
+            throw ValidationException::withMessages([
+                'code' => 'Kode tidak valid atau kedaluwarsa. Silakan minta kode baru.',
+            ]);
+        }
+
+        $record = PasswordResetCode::where('email', $email)->latest()->first();
 
         if (! $record) {
             throw ValidationException::withMessages([
@@ -114,7 +143,7 @@ class PasswordResetController extends Controller
             ]);
         }
 
-        $request->session()->put('password_reset_verified', $request->email);
+        $request->session()->put('password_reset_verified', $email);
 
         return redirect()->route('password.reset');
     }
@@ -127,21 +156,22 @@ class PasswordResetController extends Controller
     public function reset(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => 'required|email',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        if ($request->session()->get('password_reset_verified') !== $request->email) {
+        $email = $request->session()->get('password_reset_email');
+
+        if (! $email || $request->session()->get('password_reset_verified') !== $email) {
             throw ValidationException::withMessages([
-                'email' => 'Verifikasi kode terlebih dahulu.',
+                'password' => 'Verifikasi kode terlebih dahulu.',
             ]);
         }
 
-        $record = PasswordResetCode::where('email', $request->email)->latest()->first();
+        $record = PasswordResetCode::where('email', $email)->latest()->first();
 
         if (! $record) {
             throw ValidationException::withMessages([
-                'email' => 'Kode tidak valid. Silakan minta kode baru.',
+                'password' => 'Kode tidak valid. Silakan minta kode baru.',
             ]);
         }
 
@@ -149,15 +179,15 @@ class PasswordResetController extends Controller
             $record->delete();
 
             throw ValidationException::withMessages([
-                'email' => 'Kode sudah kedaluwarsa. Silakan minta kode baru.',
+                'password' => 'Kode sudah kedaluwarsa. Silakan minta kode baru.',
             ]);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $email)->first();
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => 'Pengguna tidak ditemukan.',
+                'password' => 'Pengguna tidak ditemukan.',
             ]);
         }
 

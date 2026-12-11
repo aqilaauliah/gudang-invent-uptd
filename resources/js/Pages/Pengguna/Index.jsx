@@ -19,6 +19,7 @@ export default function PenggunaIndex({ users, roles }) {
 
     const form = useForm({
         name: '',
+        username: '',
         email: '',
         password: '',
         password_confirmation: '',
@@ -36,6 +37,7 @@ export default function PenggunaIndex({ users, roles }) {
         setEditing(user);
         form.setData({
             name: user.name,
+            username: user.username,
             email: user.email,
             password: '',
             password_confirmation: '',
@@ -78,6 +80,7 @@ export default function PenggunaIndex({ users, roles }) {
                             <thead>
                                 <tr className="border-b border-line bg-surface text-xs uppercase tracking-wide text-muted">
                                     <th className="px-5 py-3.5 font-semibold">Nama</th>
+                                    <th className="px-5 py-3.5 font-semibold">Username</th>
                                     <th className="px-5 py-3.5 font-semibold">Email</th>
                                     <th className="px-5 py-3.5 font-semibold">Peran</th>
                                     <th className="px-5 py-3.5 text-right font-semibold">Aksi</th>
@@ -94,6 +97,7 @@ export default function PenggunaIndex({ users, roles }) {
                                                 <span className="font-medium text-ink">{user.name}</span>
                                             </div>
                                         </td>
+                                        <td className="px-5 py-3.5 text-muted">{user.username}</td>
                                         <td className="px-5 py-3.5 text-muted">{user.email}</td>
                                         <td className="px-5 py-3.5">
                                             {user.roles?.map((role) => (
@@ -123,6 +127,7 @@ export default function PenggunaIndex({ users, roles }) {
             <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Pengguna' : 'Tambah Pengguna'}>
                 <form onSubmit={submit} className="space-y-4">
                     <FormInput label="Nama" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} error={form.errors.name} placeholder="Nama lengkap" />
+                    <FormInput label="Username" value={form.data.username} onChange={(e) => form.setData('username', e.target.value.toLowerCase())} error={form.errors.username} placeholder="username-akun" />
                     <FormInput label="Email" type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} error={form.errors.email} placeholder="nama@uptd.go.id" />
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <FormInput label={editing ? 'Password Baru' : 'Password'} type="password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} error={form.errors.password} placeholder={editing ? 'Kosongkan jika tetap' : '••••••••'} />

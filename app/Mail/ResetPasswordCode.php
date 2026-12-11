@@ -20,7 +20,7 @@ class ResetPasswordCode extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Kode Reset Kata Sandi - SIGUDIN',
+            subject: 'Kode Reset Kata Sandi - INVENTRA',
         );
     }
 

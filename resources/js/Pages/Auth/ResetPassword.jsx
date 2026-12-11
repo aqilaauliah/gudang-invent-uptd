@@ -3,9 +3,8 @@ import { Lock, KeyRound, KeySquare, ArrowLeft, CheckCircle2, ShieldCheck } from 
 import GuestLayout from '@/Layouts/GuestLayout';
 import Button from '@/Components/Button';
 
-export default function ResetPassword({ email, status, verified }) {
+export default function ResetPassword({ status, verified }) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        email: email ?? '',
         code: '',
         password: '',
         password_confirmation: '',
@@ -43,7 +42,7 @@ export default function ResetPassword({ email, status, verified }) {
                 <p className="mt-1.5 text-sm text-muted">
                     {verified
                         ? 'Kode terverifikasi. Sekarang buat kata sandi baru untuk akun Anda.'
-                        : 'Masukkan kode reset yang dikirim ke email Anda untuk verifikasi.'}
+                        : 'Periksa email yang terdaftar pada akun Anda untuk kode verifikasi, lalu masukkan kode di bawah.'}
                 </p>
 
                 <div className="mt-5 flex items-center gap-2">
@@ -79,19 +78,6 @@ export default function ResetPassword({ email, status, verified }) {
                 {!verified ? (
                     <form onSubmit={verifyCode} className="mt-6 space-y-5">
                         <div>
-                            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
-                                Email
-                            </label>
-                            <input
-                                id="email"
-                                type="email"
-                                value={data.email}
-                                readOnly
-                                className="block h-12 w-full rounded-btn border border-line bg-surface px-3.5 text-sm text-muted"
-                            />
-                        </div>
-
-                        <div>
                             <label htmlFor="code" className="mb-1.5 block text-sm font-medium text-ink">
                                 Kode Reset
                             </label>
@@ -124,7 +110,7 @@ export default function ResetPassword({ email, status, verified }) {
                     <form onSubmit={submit} className="mt-6 space-y-5">
                         <div className="flex items-center gap-2 rounded-btn border border-success/30 bg-success-soft px-4 py-3">
                             <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
-                            <p className="text-sm text-success">Kode berhasil diverifikasi untuk {data.email}.</p>
+                            <p className="text-sm text-success">Kode berhasil diverifikasi.</p>
                         </div>
 
                         <div>
