@@ -13,13 +13,18 @@ class AssetMutation extends Model
         'to_location_id',
         'tanggal',
         'pj_baru',
+        'pj_sebelumnya',
+        'snapshot_lengkap',
         'keterangan',
         'dicatat_oleh',
     ];
 
     protected function casts(): array
     {
-        return ['tanggal' => 'date'];
+        return [
+            'tanggal' => 'date',
+            'snapshot_lengkap' => 'boolean',
+        ];
     }
 
     public function asset(): BelongsTo

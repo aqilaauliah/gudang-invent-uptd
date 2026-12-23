@@ -42,12 +42,30 @@ Route::middleware('auth')->group(function () {
         ->name('persediaan.update');
 
     Route::middleware('can:manage-transactions')->group(function () {
+        Route::get('/barang-masuk/riwayat', [BarangMasukController::class, 'index'])->name('barang-masuk.index');
+        Route::get('/barang-masuk/{transaction}/edit', [BarangMasukController::class, 'edit'])->name('barang-masuk.edit');
+        Route::get('/barang-masuk/{transaction}', [BarangMasukController::class, 'show'])->name('barang-masuk.show');
+        Route::put('/barang-masuk/{transaction}', [BarangMasukController::class, 'update'])->name('barang-masuk.update');
+        Route::patch('/barang-masuk/{transaction}', [BarangMasukController::class, 'update']);
+        Route::delete('/barang-masuk/{transaction}', [BarangMasukController::class, 'destroy'])->name('barang-masuk.destroy');
         Route::get('/barang-masuk', [BarangMasukController::class, 'create'])->name('barang-masuk.create');
         Route::post('/barang-masuk', [BarangMasukController::class, 'store'])->name('barang-masuk.store');
 
+        Route::get('/barang-keluar/riwayat', [BarangKeluarController::class, 'index'])->name('barang-keluar.index');
+        Route::get('/barang-keluar/{transaction}/edit', [BarangKeluarController::class, 'edit'])->name('barang-keluar.edit');
+        Route::get('/barang-keluar/{transaction}', [BarangKeluarController::class, 'show'])->name('barang-keluar.show');
+        Route::put('/barang-keluar/{transaction}', [BarangKeluarController::class, 'update'])->name('barang-keluar.update');
+        Route::patch('/barang-keluar/{transaction}', [BarangKeluarController::class, 'update']);
+        Route::delete('/barang-keluar/{transaction}', [BarangKeluarController::class, 'destroy'])->name('barang-keluar.destroy');
         Route::get('/barang-keluar', [BarangKeluarController::class, 'create'])->name('barang-keluar.create');
         Route::post('/barang-keluar', [BarangKeluarController::class, 'store'])->name('barang-keluar.store');
 
+        Route::get('/mutasi/riwayat', [MutasiController::class, 'index'])->name('mutasi.index');
+        Route::get('/mutasi/{transaction}/edit', [MutasiController::class, 'edit'])->name('mutasi.edit');
+        Route::get('/mutasi/{transaction}', [MutasiController::class, 'show'])->name('mutasi.show');
+        Route::put('/mutasi/{transaction}', [MutasiController::class, 'update'])->name('mutasi.update');
+        Route::patch('/mutasi/{transaction}', [MutasiController::class, 'update']);
+        Route::delete('/mutasi/{transaction}', [MutasiController::class, 'destroy'])->name('mutasi.destroy');
         Route::get('/mutasi', [MutasiController::class, 'create'])->name('mutasi.create');
         Route::post('/mutasi', [MutasiController::class, 'store'])->name('mutasi.store');
     });
@@ -65,6 +83,11 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:manage-asset-mutations')->group(function () {
         Route::get('/mutasi-aset', fn () => redirect()->route('aset.mutasi.create'))->name('aset.mutasi');
         Route::get('/mutasi-aset/riwayat', [AssetMutationController::class, 'index'])->name('aset.mutasi.index');
+        Route::get('/mutasi-aset/riwayat/{mutation}/edit', [AssetMutationController::class, 'edit'])->name('aset.mutasi.edit');
+        Route::get('/mutasi-aset/riwayat/{mutation}', [AssetMutationController::class, 'show'])->name('aset.mutasi.show');
+        Route::put('/mutasi-aset/riwayat/{mutation}', [AssetMutationController::class, 'update'])->name('aset.mutasi.update');
+        Route::patch('/mutasi-aset/riwayat/{mutation}', [AssetMutationController::class, 'update']);
+        Route::delete('/mutasi-aset/riwayat/{mutation}', [AssetMutationController::class, 'destroy'])->name('aset.mutasi.destroy');
         Route::get('/mutasi-aset/create', [AssetMutationController::class, 'create'])->name('aset.mutasi.create');
         Route::post('/mutasi-aset/{asset}', [AssetMutationController::class, 'store'])->name('aset.mutasi.store');
     });
