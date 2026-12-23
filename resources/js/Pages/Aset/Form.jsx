@@ -40,6 +40,7 @@ export default function AsetForm({ asset = null, locations, options, nextKode })
     function submit(e) {
         e.preventDefault();
         if (asset) {
+            form.transform((data) => ({ ...data, _method: 'put' }));
             form.post(route('aset.update', asset.id), {
                 forceFormData: true,
                 preserveScroll: true,
