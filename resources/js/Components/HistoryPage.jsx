@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PageHeader from '@/Components/PageHeader';
@@ -11,6 +11,7 @@ import Modal from '@/Components/Modal';
 import Pagination from '@/Components/Pagination';
 import StatCard from '@/Components/StatCard';
 import { StatCardSkeleton } from '@/Components/Skeleton';
+import { formatDateTime } from '@/Utils/date';
 
 export default function HistoryPage({
     title,
@@ -28,6 +29,7 @@ export default function HistoryPage({
     filterUrl,
     children,
 }) {
+    const { appTimezone } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
     const [dateFrom, setDateFrom] = useState(filters.date_from ?? '');
     const [dateTo, setDateTo] = useState(filters.date_to ?? '');
@@ -152,8 +154,8 @@ export default function HistoryPage({
                         </dl>
                         <div className="mt-5 border-t border-line pt-4 text-xs text-muted">
                             <p>Dicatat oleh: {selected.recorder?.name ?? selected.recorder?.nama ?? selected.user?.name ?? '-'}</p>
-                            <p className="mt-1">Dibuat: {selected.created_at ?? '-'}</p>
-                            <p className="mt-1">Diubah: {selected.updated_at ?? '-'}</p>
+                            <p className="mt-1">Dibuat: {formatDateTime(selected.created_at, appTimezone)}</p>
+                            <p className="mt-1">Diubah: {formatDateTime(selected.updated_at, appTimezone)}</p>
                         </div>
                     </>
                 )}

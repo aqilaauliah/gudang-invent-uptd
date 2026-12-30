@@ -8,19 +8,19 @@ import FormSelect from '@/Components/FormSelect';
 import FormTextarea from '@/Components/FormTextarea';
 import HistoryPage from '@/Components/HistoryPage';
 import Modal from '@/Components/Modal';
+import { dateInputValue, formatDate, todayInTimezone } from '@/Utils/date';
 
-const today = () => new Date().toISOString().slice(0, 10);
 const value = (input) => input ?? 0;
 
 export default function Mutasi({ nomor, items = [], locations = [], transactions, records, filters = {}, stats = {} }) {
-    const { auth } = usePage().props;
+    const { auth, appTimezone } = usePage().props;
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [deleting, setDeleting] = useState(null);
     const history = records ?? transactions;
     const isAdmin = auth.user?.roles?.some((role) => role.name?.toLowerCase().includes('admin'));
     const form = useForm({
-        tanggal: today(),
+        tanggal: todayInTimezone(appTimezone),
         item_id: '',
         location_from_id: '',
         location_to_id: '',
@@ -45,14 +45,14 @@ export default function Mutasi({ nomor, items = [], locations = [], transactions
     function openCreate() {
         setEditing(null);
         form.reset();
-        form.setData('tanggal', today());
+        form.setData('tanggal', todayInTimezone(appTimezone));
         setFormOpen(true);
     }
 
     function openEdit(transaction) {
         setEditing(transaction);
         form.setData({
-            tanggal: transaction.tanggal,
+            tanggal: dateInputValue(transaction.tanggal),
             item_id: transaction.item_id ?? transaction.item?.id ?? '',
             location_from_id: transaction.location_from_id ?? transaction.location_from?.id ?? '',
             location_to_id: transaction.location_to_id ?? transaction.location_to?.id ?? '',
@@ -78,7 +78,7 @@ export default function Mutasi({ nomor, items = [], locations = [], transactions
     }
 
     const columns = [
-        { key: 'tanggal', label: 'Tanggal' },
+        { key: 'tanggal', label: 'Tanggal', render: (row) => formatDate(row.tanggal) },
         { key: 'nomor', label: 'No. Transaksi', render: (row) => row.nomor ?? row.nomor_transaksi ?? '-' },
         { key: 'item', label: 'Barang', render: (row) => row.item?.nama ?? row.item_nama ?? '-' },
         { key: 'jumlah', label: 'Jumlah', render: (row) => `${row.jumlah} ${row.item?.satuan ?? ''}` },
@@ -86,7 +86,7 @@ export default function Mutasi({ nomor, items = [], locations = [], transactions
         { key: 'recorder', label: 'Dicatat Oleh', render: (row) => row.recorder?.name ?? row.user?.name ?? '-' },
     ];
     const detailFields = (row) => [
-        { label: 'Tanggal', value: row.tanggal },
+        { label: 'Tanggal', value: formatDate(row.tanggal) },
         { label: 'Nomor Transaksi', value: row.nomor ?? row.nomor_transaksi },
         { label: 'Barang', value: row.item?.nama ?? row.item_nama },
         { label: 'Jumlah', value: `${row.jumlah} ${row.item?.satuan ?? ''}` },

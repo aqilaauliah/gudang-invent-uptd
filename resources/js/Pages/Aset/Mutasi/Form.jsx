@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { useMemo } from 'react';
 import { ArrowDown, ArrowLeftRight, AlertTriangle } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -8,9 +8,11 @@ import Button from '@/Components/Button';
 import FormInput from '@/Components/FormInput';
 import FormSelect from '@/Components/FormSelect';
 import FormTextarea from '@/Components/FormTextarea';
+import { todayInTimezone } from '@/Utils/date';
 
 export default function AssetMutationForm({ assets, locations }) {
-    const form = useForm({ asset_id: '', to_location_id: '', tanggal: new Date().toISOString().slice(0, 10), pj_baru: '', keterangan: '' });
+    const { appTimezone } = usePage().props;
+    const form = useForm({ asset_id: '', to_location_id: '', tanggal: todayInTimezone(appTimezone), pj_baru: '', keterangan: '' });
     const asset = useMemo(() => assets.find((item) => String(item.id) === String(form.data.asset_id)), [assets, form.data.asset_id]);
     const sameLocation = asset && String(asset.location_id) === String(form.data.to_location_id);
     const fromLocation = asset?.location?.nama ?? '-';

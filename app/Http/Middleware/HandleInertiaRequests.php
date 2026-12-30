@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'appTimezone' => config('app.timezone'),
             'auth' => [
                 'user' => $request->user()?->loadMissing('roles'),
                 'permissions' => $request->user()?->getAllPermissions()->pluck('name')->all() ?? [],

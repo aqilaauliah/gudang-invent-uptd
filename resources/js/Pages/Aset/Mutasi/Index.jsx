@@ -9,17 +9,17 @@ import FormTextarea from '@/Components/FormTextarea';
 import HistoryPage from '@/Components/HistoryPage';
 import Modal from '@/Components/Modal';
 import { KondisiBadge } from '@/Components/StatusBadge';
+import { dateInputValue, formatDate, todayInTimezone } from '@/Utils/date';
 
-const today = () => new Date().toISOString().slice(0, 10);
 const value = (input) => input ?? 0;
 
 export default function AssetMutationIndex({ mutations, assets = [], locations = [], filters = {}, stats = {} }) {
-    const { auth } = usePage().props;
+    const { auth, appTimezone } = usePage().props;
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [deleting, setDeleting] = useState(null);
     const isAdmin = auth.user?.roles?.some((role) => role.name?.toLowerCase().includes('admin'));
-    const form = useForm({ asset_id: '', to_location_id: '', tanggal: today(), pj_baru: '', keterangan: '' });
+    const form = useForm({ asset_id: '', to_location_id: '', tanggal: todayInTimezone(appTimezone), pj_baru: '', keterangan: '' });
     const asset = useMemo(() => assets.find((entry) => String(entry.id) === String(form.data.asset_id)), [assets, form.data.asset_id]);
     const targetLocation = locations.find((location) => String(location.id) === String(form.data.to_location_id));
     const sameLocation = asset && String(asset.location_id) === String(form.data.to_location_id);
@@ -27,7 +27,7 @@ export default function AssetMutationIndex({ mutations, assets = [], locations =
     function openCreate() {
         setEditing(null);
         form.reset();
-        form.setData('tanggal', today());
+        form.setData('tanggal', todayInTimezone(appTimezone));
         setFormOpen(true);
     }
 
@@ -36,7 +36,7 @@ export default function AssetMutationIndex({ mutations, assets = [], locations =
         form.setData({
             asset_id: mutation.asset_id ?? mutation.asset?.id ?? '',
             to_location_id: mutation.to_location_id ?? mutation.to_location?.id ?? '',
-            tanggal: mutation.tanggal,
+            tanggal: dateInputValue(mutation.tanggal),
             pj_baru: mutation.pj_baru ?? '',
             keterangan: mutation.keterangan ?? '',
         });
@@ -59,7 +59,7 @@ export default function AssetMutationIndex({ mutations, assets = [], locations =
     }
 
     const columns = [
-        { key: 'tanggal', label: 'Tanggal' },
+        { key: 'tanggal', label: 'Tanggal', render: (row) => formatDate(row.tanggal) },
         { key: 'asset', label: 'Aset', render: (row) => (
             <div>
                 <p className="font-medium text-ink">{row.asset?.nama ?? '-'}</p>
@@ -72,7 +72,7 @@ export default function AssetMutationIndex({ mutations, assets = [], locations =
         { key: 'recorder', label: 'Dicatat Oleh', render: (row) => row.recorder?.name ?? row.user?.name ?? '-' },
     ];
     const detailFields = (row) => [
-        { label: 'Tanggal', value: row.tanggal },
+        { label: 'Tanggal', value: formatDate(row.tanggal) },
         { label: 'Aset', value: row.asset?.nama },
         { label: 'Kode Aset', value: row.asset?.kode },
         { label: 'Lokasi Asal', value: row.from_location?.nama },
